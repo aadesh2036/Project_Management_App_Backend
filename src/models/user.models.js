@@ -30,6 +30,11 @@ const userSchema = new Schema(
             lowercase: true,
             trim: true
         },
+        role:{
+            type: String,
+            enum: ["admin", "project_admin", "member"],
+            default: "member"
+        },
         fullName:{
             type: String,
             trim: true
@@ -58,23 +63,21 @@ const userSchema = new Schema(
             type: Date
         }
     }, {
-        timeseries: true,
+        timestamps: true,
     }
 )
 
-userSchema.pre("save", async function(next){
-    if(!this.isModified("password")) return next()
+userSchema.pre("save", async function(){
+    if(!this.isModified("password")) return
 
     this.password = await bcrypt.hash(this.password, 10)
-    next()
-
 })
 
 userSchema.methods.isPasswordCorrect = async function(password){
     return await bcrypt.compare(password, this.password)
 }
 
-userSchema,methods.generateAccessToken = function(){
+userSchema.methods.generateAccessToken = function(){
     return jwt.sign(
         {
             _id: this._id,
@@ -105,7 +108,7 @@ userSchema.methods.generateTemporaryToken = function(){
     .update(unHashedToken)
     .digest("hex")
 
-    const tokenExpiry = Date.now() + (20*60*100) //20 min
+    const tokenExpiry = Date.now() + (20*60*1000) //20 min
     return {unHashedToken, hashedToken, tokenExpiry}
 }
 

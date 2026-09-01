@@ -2,7 +2,7 @@ import {User} from "../models/user.models.js"
 import {ApiResponse} from "../utils/api-response.js"
 import {ApiError} from "../utils/api-error.js"
 import { asyncHandler } from "../utils/async-handler.js"
-import {sendEmail} from "../utils/mail.js"
+import {emailVerificationMailGenContent, sendEmail} from "../utils/mail.js"
 
 const generateAccessAndRefreshToken = async (userId) => {
     try{
@@ -25,12 +25,16 @@ const generateAccessAndRefreshToken = async (userId) => {
 const registerUser = asyncHandler( async (req, res) =>{
     const {email, username, password, role} = req.body
 
+    if(!email || !username || !password){
+        throw new ApiError(400, "email, username and password are required")
+    }
+
     const existedUser = await User.findOne({
         $or: [{username}, {email}]
     })
 
     if(existedUser){
-        throw new ApiError(409, "User with the username already exists")
+        throw new ApiError(409, "User with the username or email already exists")
     }
 
     const user = await User.create({
@@ -41,7 +45,7 @@ const registerUser = asyncHandler( async (req, res) =>{
         isEmailVerified: false,
     })
 
-    const {unHashedToken, hashedToken, tokenExpiry} =user.generateTemprorayToken()
+    const {unHashedToken, hashedToken, tokenExpiry} =user.generateTemporaryToken()
 
     user.emailVerificationToken = hashedToken
     user.emailVerificationExpiry = tokenExpiry
@@ -52,7 +56,7 @@ const registerUser = asyncHandler( async (req, res) =>{
         {
             email: user?.email,
             subject: "Please verify your email",
-            mailgenContent: emailVerfificationMailGenContent(user.username, 
+            mailGenContent: emailVerificationMailGenContent(user.username,
                 `${req.protocol}://${req.get("host")}/api/v1/users/verify-email/${unHashedToken}`
             )
         }
