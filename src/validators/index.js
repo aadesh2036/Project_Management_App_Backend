@@ -15,7 +15,7 @@ const userRegisterValidator = () => {
             .withMessage("Username is required")
             .isLowercase()
             .withMessage("Username must be in lowercase")
-            .length({min: 3})
+            .isLength({ min: 3 })
             .withMessage("Username must be of at least 3 characters long"),
         body("password")
             .trim()
@@ -27,4 +27,16 @@ const userRegisterValidator = () => {
     ]
 }
 
-export { userRegisterValidator }
+const userLoginValidator = () => {
+    return [
+        body("email")
+            .optional()
+            .isEmail()
+            .withMessage("Email is invalid"),
+        body("password")
+            .notEmpty()
+            .withMessage("Password is required")
+    ]
+}
+
+export { userRegisterValidator, userLoginValidator }
