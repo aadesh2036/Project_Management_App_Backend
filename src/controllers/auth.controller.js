@@ -4,6 +4,7 @@ import {ApiError} from "../utils/api-error.js"
 import { asyncHandler } from "../utils/async-handler.js"
 import {emailVerificationMailGenContent, forgotPasswordMailGenContent, sendEmail} from "../utils/mail.js"
 import jwt from "jsonwebtoken"
+import crypto from "crypto"
 
 const generateAccessAndRefreshToken = async (userId) => {
     try{
@@ -242,7 +243,7 @@ const resendEmailVerification = asyncHandler( async (req,res) => {
 })
 
 const refreshAccessToken = asyncHandler( async (req,res) => {
-    const incomingRefreshToken = req.cookie.refreshToken || req.body.refreshToken
+    const incomingRefreshToken = req.cookies.refreshToken || req.body.refreshToken
     
     if(!incomingRefreshToken){
         throw new ApiError(401, "Unauthorized access")
@@ -262,7 +263,7 @@ const refreshAccessToken = asyncHandler( async (req,res) => {
 
         const options = {
             httpOnly: true,
-            secure: true
+            secure: false //for now
         }
 
         const {accessToken, refreshToken} = await generateAccessAndRefreshToken(user._id)
@@ -360,7 +361,7 @@ const resetForgotPassword = asyncHandler( async (req,res) => {
 const changeCurrentPassword = asyncHandler( async (req,res) => {
     const {oldPassword, newPassword} = req.body
 
-    user = await User.findById(req.user?._id)
+    const user = await User.findById(req.user?._id)
 
     const isPasswordValid = await user.isPasswordCorrect(oldPassword)
 

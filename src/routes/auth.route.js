@@ -13,14 +13,14 @@ router.route("/register").post(userRegisterValidator(),validate,registerUser)
 router.route("/login").post(userLoginValidator(), validate, login)
 router.route("/verify-email/:verificationToken").get(verifyEmail)
 router.route("/refresh-token").get(refreshAccessToken)
-router.route("/forgot-password").get(userForgotPasswordValidator(), validate ,forgotPasswordRequest)
+router.route("/forgot-password").post(userForgotPasswordValidator(), validate ,forgotPasswordRequest)
 router.route("/reset-password/:resetToken").post(userResetForgotPasswordValidator(), validate,resetForgotPassword)
 
 //secure routes
 router.route("/logoutUser").post(verifyJWT, logoutUser)
 router.route("/current-user").post(verifyJWT, getCurrentUser)
 router.route("/change-password").post(verifyJWT,userChangeCurrentPasswordValidator(),validate ,changeCurrentPassword)
-router.route("/resend-email-verification").post(verifyJWT, resendEmailVerification)
+router.route("/resend-email-verification").get(verifyJWT, resendEmailVerification)
 
 
 
