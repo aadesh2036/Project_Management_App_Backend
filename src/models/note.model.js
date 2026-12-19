@@ -13,8 +13,9 @@ const projectNoteSchema = new Schema({
     },
     content: {
         type: String,
-        required: true
+        required: true,
+        trim: true
     }
 }, {timestamps:true})
 
-export const ProjectNote = mongoose.model("ProjectNode", projectNoteSchema)
+export const ProjectNote = mongoose.model("ProjectNote", projectNoteSchema)

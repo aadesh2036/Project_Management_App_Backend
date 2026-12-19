@@ -7,6 +7,7 @@ import authRouter from "./routes/auth.route.js"
 import cookieParser from "cookie-parser"
 import projectRouter from "./routes/project.route.js"
 import taskRouter from "./routes/tasks.route.js"
+import noteRouter from "./routes/notes.route.js"
 
 const app = express()
 
@@ -28,6 +29,7 @@ app.use("/api/v1/healthcheck", healthCheckRouter)
 app.use("/api/v1/auth", authRouter)
 app.use("/api/v1/projects",projectRouter)
 app.use("/api/v1/tasks",taskRouter) 
+app.use("/api/v1/notes",noteRouter)
 
 app.get("/", (req,res) =>{
     res.send("Welcome to basecamy!")

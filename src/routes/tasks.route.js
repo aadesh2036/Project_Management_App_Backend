@@ -15,7 +15,7 @@ import {createProjectValidator,addMembersToProjectValidator} from "../validators
 import { verifyJWT ,validateProjectPermission} from "../middlewares/auh.middleware.js"
 import { AvailableUserRole, UserRoleEnum } from "../utils/constants.js";
 
-import {upload} from "../utils/multer.js"
+import {upload} from "../middlewares/multer.middleware.js"
 
 const router = Router()
 router.use(verifyJWT)

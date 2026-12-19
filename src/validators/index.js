@@ -1,4 +1,4 @@
-import { body } from "express-validator";
+import { body, param } from "express-validator";
 import {AvailableUserRole} from "../utils/constants.js"
 
 const userRegisterValidator = () => {
@@ -91,6 +91,23 @@ const addMembersToProjectValidator = () => {
     ]
 }
 
+const noteContentValidator = () => {
+    return [
+        body("content")
+            .trim()
+            .notEmpty()
+            .withMessage("Note content is required")
+    ]
+}
+
+const noteIdValidator = () => {
+    return [
+        param("noteId")
+            .isMongoId()
+            .withMessage("Note ID is invalid")
+    ]
+}
+
 export {
     userRegisterValidator,
     userLoginValidator,
@@ -98,5 +115,7 @@ export {
     userForgotPasswordValidator,
     userResetForgotPasswordValidator,
     createProjectValidator,
-    addMembersToProjectValidator
+    addMembersToProjectValidator,
+    noteContentValidator,
+    noteIdValidator
 };
