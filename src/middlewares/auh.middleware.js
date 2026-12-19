@@ -28,20 +28,24 @@ export const verifyJWT = asyncHandler(async (req, res, next) => {
 
 })
 
-export const validateProjectPermission = asyncHandler( (roles = []) => {async (req,res, next) => {
+export const validateProjectPermission = (roles = []) => asyncHandler(async (req,res, next) => {
     const {projectId} = req.params
 
     if(!projectId){
         throw new ApiError(400, "project id is missing")
     }
 
+    if(!mongoose.Types.ObjectId.isValid(projectId)){
+        throw new ApiError(400, "Invalid project id")
+    }
+
     const project = await ProjectMember.findOne({
-        project: new mongoose.Types.ObjectId(projectId),
-        user: new mongoose.Types.ObjectId(req.user._id)
+        project: projectId,
+        user: req.user._id
     })
 
-    if(!projectId){
-        throw new ApiError(400, "project not found")
+    if(!project){
+        throw new ApiError(403, "You are not a member of this project")
     }
 
     const givenRole = project?.role
@@ -53,4 +57,4 @@ export const validateProjectPermission = asyncHandler( (roles = []) => {async (r
     }
 
     next()
-}})
+})
