@@ -8,6 +8,7 @@ import cookieParser from "cookie-parser"
 import projectRouter from "./routes/project.route.js"
 import taskRouter from "./routes/tasks.route.js"
 import noteRouter from "./routes/notes.route.js"
+import {ApiResponse} from "./utils/api-response.js"
 
 const app = express()
 
@@ -35,5 +36,14 @@ app.get("/", (req,res) =>{
     res.send("Welcome to basecamy!")
 })
 
+app.use((err, req, res, next) => {
+    if (err?.type === "entity.parse.failed") {
+        return res
+            .status(400)
+            .json(new ApiResponse(400, null, "Invalid JSON request body"))
+    }
+
+    return next(err)
+})
 
 export default app
