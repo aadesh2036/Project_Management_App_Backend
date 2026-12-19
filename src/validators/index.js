@@ -1,5 +1,5 @@
 import { body, param } from "express-validator";
-import {AvailableUserRole} from "../utils/constants.js"
+import {AvailableTaskStatuses, AvailableUserRole} from "../utils/constants.js"
 
 const userRegisterValidator = () => {
     return [
@@ -108,6 +108,74 @@ const noteIdValidator = () => {
     ]
 }
 
+const taskCreateValidator = () => {
+    return [
+        body("title")
+            .trim()
+            .notEmpty()
+            .withMessage("Task title is required"),
+        body("assignedTo")
+            .notEmpty()
+            .withMessage("Task assignee is required")
+            .bail()
+            .isMongoId()
+            .withMessage("Task assignee ID is invalid"),
+        body("description")
+            .optional()
+            .trim(),
+        body("status")
+            .optional()
+            .isIn(AvailableTaskStatuses)
+            .withMessage("Task status is invalid")
+    ]
+}
+
+const taskUpdateValidator = () => {
+    return [
+        body("title")
+            .trim()
+            .notEmpty()
+            .withMessage("Task title is required"),
+        body("description")
+            .optional()
+            .trim()
+    ]
+}
+
+const subtaskCreateValidator = () => {
+    return [
+        body("title")
+            .trim()
+            .notEmpty()
+            .withMessage("Subtask title is required")
+    ]
+}
+
+const subtaskUpdateValidator = () => {
+    return [
+        body("title")
+            .trim()
+            .notEmpty()
+            .withMessage("Subtask title is required")
+    ]
+}
+
+const taskIdValidator = () => {
+    return [
+        param("taskId")
+            .isMongoId()
+            .withMessage("Task ID is invalid")
+    ]
+}
+
+const subtaskIdValidator = () => {
+    return [
+        param("subtaskId")
+            .isMongoId()
+            .withMessage("Subtask ID is invalid")
+    ]
+}
+
 export {
     userRegisterValidator,
     userLoginValidator,
@@ -117,5 +185,11 @@ export {
     createProjectValidator,
     addMembersToProjectValidator,
     noteContentValidator,
-    noteIdValidator
+    noteIdValidator,
+    taskCreateValidator,
+    taskUpdateValidator,
+    subtaskCreateValidator,
+    subtaskUpdateValidator,
+    taskIdValidator,
+    subtaskIdValidator
 };
